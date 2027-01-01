@@ -38,9 +38,7 @@ jobs:
           git fetch -q --depth 1 origin gh-pages
           git worktree add -q -f /tmp/sayt FETCH_HEAD
           cd /tmp/sayt && git checkout -q -B gh-pages && git rm -rq . && cd -
-          cp -r index.html .nojekyll config.js manifest.webmanifest css js rasm shrift kutubxona /tmp/sayt/
-          mkdir -p /tmp/sayt/server && cp -r server/src /tmp/sayt/server/
-          [ -z "$API" ] || printf "window.READUP = { api: '%s' };\n" "$API" > /tmp/sayt/config.js
+          bash yig.sh /tmp/sayt "${GITHUB_SHA::7}" "$API"
           cd /tmp/sayt
           git config user.name "READUP"; git config user.email "actions@users.noreply.github.com"
           git add -A && (git diff --cached --quiet || git commit -q -m "Sayt: ${GITHUB_SHA::7}") && git push -q origin gh-pages
