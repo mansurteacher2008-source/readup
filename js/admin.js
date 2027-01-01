@@ -17,7 +17,7 @@ export async function boshqaruv(bolim = 'umumiy', qobiq) {
   qobiq(
     'profil',
     h('h1', null, 'Administrator paneli'),
-    h('div', { class: 'surilma' }, h('div', { class: 'tanlov', role: 'group', 'aria-label': 'Bo‘lim' }, BOLIM.map(([k, nom]) => h('button', { type: 'button', 'aria-pressed': String(k === bolim), onclick: () => (location.hash = `#/boshqaruv/${k}`) }, nom)))),
+    h('nav', { class: 'bolimlar', 'aria-label': 'Administrator bo‘limlari' }, BOLIM.map(([k, nom]) => h('a', { href: `#/boshqaruv/${k}`, 'aria-current': k === bolim ? 'page' : null }, nom))),
     joy,
   );
   await qism(joy);

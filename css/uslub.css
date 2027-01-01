@@ -72,13 +72,13 @@ button { cursor: pointer; }
 .yozuv-tugma { border: 0; background: none; padding: 6px 0; color: var(--muqova); text-decoration: underline; text-underline-offset: 3px; }
 .yozuv-tugma.xavfli { color: var(--qizil); }
 
-.maydon { display: grid; gap: 6px; }
+.maydon { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; }
 .maydon > span { font-weight: 600; }
 .maydon small { color: var(--xira); font-size: 14px; line-height: 1.4; }
 .maydon input, .maydon select, .maydon textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1.5px solid #8ba79b; border-radius: 6px; background: var(--oq); }
 .maydon textarea { min-height: 96px; resize: vertical; }
-.forma { display: grid; gap: 18px; }
-.qator2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.forma { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.qator2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
 .tugmalar { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .tanlov { display: inline-flex; width: max-content; max-width: 100%; justify-self: start; border: 1.5px solid var(--muqova); border-radius: 6px; overflow: hidden; }
@@ -187,6 +187,10 @@ button { cursor: pointer; }
 .jadval th, .jadval td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--chiziq); vertical-align: top; }
 .jadval .son { text-align: right; font-variant-numeric: tabular-nums; }
 .surilma { overflow-x: auto; }
+.surilma .tanlov { max-width: none; }
+.bolimlar { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--chiziq); }
+.bolimlar a { padding: 8px 0; color: var(--xira); text-decoration: none; border-bottom: 3px solid transparent; }
+.bolimlar a[aria-current] { color: var(--siyoh); font-weight: 700; border-color: var(--muhr); }
 
 /* ---------- Bosqichlar, oyna, xabarcha ---------- */
 
@@ -199,7 +203,7 @@ button { cursor: pointer; }
 
 dialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); border: 0; border-radius: 8px; padding: 0; color: inherit; background: var(--varaq); }
 dialog::backdrop { background: rgb(10 34 27 / 0.55); }
-.oyna { padding: 20px 18px; display: grid; gap: 18px; }
+.oyna { padding: 20px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .oyna-tepa { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .yopish { border: 0; background: none; font-size: 28px; line-height: 1; padding: 2px 6px; }
 .tanla-royxat button { width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--chiziq); background: none; text-align: left; }
