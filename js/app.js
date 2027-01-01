@@ -583,7 +583,20 @@ export async function yurgiz() {
 async function boshla() {
   const kuni = new URLSearchParams(location.hash.slice(1));
   if (!window.READUP?.api || new URLSearchParams(location.search).has('namuna')) {
-    aloqa.namuna = await (await import('./namuna.js')).namuna();
+    // Bosh sahifa darrov ochiladi, namuna bazasi esa orqa fonda tayyorlanadi
+    const vada = import('./namuna.js').then((m) => m.namuna());
+    vada.catch(() => {});
+    aloqa.namuna = {
+      kirilgan: false,
+      tasma: () => h('div', { class: 'namuna' }, h('div', null, h('span', null, 'Namuna: odamlar va raqamlar o‘ylab topilgan.'))),
+      async kim(k) {
+        xabarcha('Ochilyapti…');
+        const n = await vada;
+        await n.kim(k);
+        aloqa.namuna = n;
+        document.querySelector('.xabarcha')?.remove();
+      },
+    };
   } else if (kuni.has('tgWebAppData')) {
     // Telegram ichida ochildi: kod so‘ralmaydi
     const s = h('script', { src: 'https://telegram.org/js/telegram-web-app.js' });
