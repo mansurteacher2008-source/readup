@@ -33,8 +33,6 @@ function qobiq(qaysi, ...ichi) {
 async function bugunSahifa(yangiKun = null) {
   const d = await ol('/api/bugun');
   const ayol = 'uzrli' in d.kunlar[0];
-  const muhrlar = new Map(d.oy.kunlar.map((k) => [k.kun, `${son(k.bet)} bet`]));
-  for (const u of d.oy.uzrli ?? []) muhrlar.set(u, muhrlar.has(u) ? `${muhrlar.get(u)}, uzrli kun` : 'Uzrli kun');
 
   qobiq('bugun', {
     ikki: [
@@ -42,20 +40,39 @@ async function bugunSahifa(yangiKun = null) {
       h(
         'div',
         { class: 'forma' },
-        varaqa({
-          bosh: d.oy.bosh,
-          soni: d.oy.soni,
-          bugun: d.bugun,
-          muhrlar,
-          yangiKun,
-          oxirida: d.uzluksiz ? `Uzluksiz ${d.uzluksiz} kun. Kunni bossangiz, o‘sha kungi hisob chiqadi.` : 'Birinchi hisobotdan keyin shu yerga muhr tushadi.',
-        }),
+        oyVaraqasi(d, yangiKun),
         d.musobaqalar.length
           ? h('section', null, h('h2', null, 'Musobaqalar'), h('ul', null, d.musobaqalar.map((m) => musobaqaQatori(m, d.bugun))))
           : null,
       ),
     ],
   });
+}
+
+/** Shaxsiy varaqa: har hisobotli va uzrli kunga bir xil muhr. Farqi faqat kun bosilganda, egasining o‘ziga yoziladi. */
+function oyVaraqasi(d, yangiKun) {
+  const joy = h('div');
+  let { yil, oy } = sana(d.oy.bosh);
+  const chiz = (o, oxirida) => {
+    const muhrlar = new Map(o.kunlar.map((k) => [k.kun, `${son(k.bet)} bet`]));
+    for (const u of o.uzrli ?? []) muhrlar.set(u, muhrlar.has(u) ? `${muhrlar.get(u)}, uzrli kun` : 'uzrli kun');
+    joy.replaceChildren(
+      varaqa({
+        bosh: o.bosh,
+        soni: o.soni,
+        bugun: d.bugun,
+        muhrlar,
+        yangiKun,
+        oxirida,
+        varaqla: async (n) => {
+          [yil, oy] = oy + n === 0 ? [yil - 1, 12] : oy + n === 13 ? [yil + 1, 1] : [yil, oy + n];
+          chiz(await ol(`/api/oy?yil=${yil}&oy=${oy}`), 'Kunni bossangiz, o‘sha kungi hisob chiqadi.');
+        },
+      }),
+    );
+  };
+  chiz(d.oy, d.uzluksiz ? `Uzluksiz ${d.uzluksiz} kun. Kunni bossangiz, o‘sha kungi hisob chiqadi.` : 'Birinchi hisobotdan keyin shu yerga muhr tushadi.');
+  return joy;
 }
 
 const qoldi = (oxir, bugun) => (oxir > bugun ? `${oxir - bugun} kun qoldi` : oxir === bugun ? 'bugun oxirgi kun' : 'yakunlanyapti');
@@ -67,7 +84,7 @@ const musobaqaQatori = (m, bugun) =>
     h(
       'a',
       { class: 'havola-qator', href: `#/musobaqa/${m.id}` },
-      h('span', null, h('b', null, m.nom), h('br'), h('span', { class: 'kichik xira' }, m.tur === 'yil' ? 'yil davomida' : qoldi(m.oxir, bugun))),
+      h('span', null, h('b', null, m.nom), h('br'), h('span', { class: 'kichik xira' }, m.tur === 'yil' && m.oxir >= bugun ? 'yil davomida' : qoldi(m.oxir, bugun))),
       h('span', { class: 'on' }, m.orin ? h('span', { class: 'katta' }, `${m.orin}-o‘rin`) : null, m.ball ? `${m.ball} ball` : 'hali ball yo‘q'),
     ),
   );
@@ -277,7 +294,7 @@ async function statistikaSahifa() {
   const chiz = async () => {
     const d = await ol(`/api/statistika${yil ? `?yil=${yil}` : ''}`);
     const qator = {
-      kunlik: () => d.kunlik.map((k, i) => ({ qiymat: k.bet, izoh: `${sanaMatn(k.kun)}: ${k.bet} bet`, tagi: i % 7 === 1 ? `${sana(k.kun).kun}-${OY_QISQA[sana(k.kun).oy - 1]}` : '' })),
+      kunlik: () => d.kunlik.map((k, i) => ({ qiymat: k.bet, izoh: `${sanaMatn(k.kun)}: ${k.bet} bet`, tagi: i % 7 === 5 ? `${sana(k.kun).kun}-${OY_QISQA[sana(k.kun).oy - 1]}` : '' })),
       oylik: () => d.oylik.map((o) => ({ qiymat: o.bet, izoh: `${kattaBosh(OYLAR[o.oy - 1])}: ${son(o.bet)} bet, ${o.kun} kun`, tagi: OY_QISQA[o.oy - 1] })),
       yillik: () => d.yillik.map((y) => ({ qiymat: y.bet, izoh: `${y.yil}-yil: ${son(y.bet)} bet, ${y.kun} kun`, tagi: String(y.yil) })),
     }[turi]();

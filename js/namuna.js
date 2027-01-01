@@ -156,7 +156,7 @@ export async function namuna() {
   for (const k of chatlar.keys()) chatlar.set(k, []);
 
   // ---------- Kim sifatida ko‘rilyapti ----------
-  const KIM = { ayol: ['Ayol a’zo (Dilnoza)', a[0].u], erkak: ['Erkak a’zo (Sardor)', a[1].u], admin: ['Administrator', boshliq], yangi: ['Yangi odam (ro‘yxatdan o‘tish)', null] };
+  const KIM = { ayol: ['Ayol a’zo', a[0].u], erkak: ['Erkak a’zo', a[1].u], admin: ['Administrator', boshliq], yangi: ['Yangi odam', null] };
   let hozirgi = null;
   let yangiRaqam = 500;
   const n = {
@@ -187,7 +187,7 @@ export async function namuna() {
     tasma(yurgiz) {
       const s = h('select', { 'aria-label': 'Kim sifatida ko‘rish', onchange: async (e) => (await n.kim(e.target.value), (location.hash = '#/bugun'), yurgiz()) }, !hozirgi && h('option', { value: '' }, 'tanlang'), Object.entries(KIM).map(([k, [nom]]) => h('option', { value: k }, nom)));
       if (hozirgi) s.value = hozirgi;
-      return h('div', { class: 'namuna' }, h('div', null, h('span', null, 'Namuna: odamlar va raqamlar o‘ylab topilgan.'), h('label', null, 'Ko‘rinish: ', s), hozirgi ? h('button', { class: 'yozuv-tugma', type: 'button', style: { color: '#fff' }, onclick: () => botOynasi(yurgiz) }, 'Botni sinab ko‘rish') : null));
+      return h('div', { class: 'namuna' }, h('div', null, h('span', null, 'Namuna: odamlar va raqamlar o‘ylab topilgan.'), s, hozirgi ? h('button', { class: 'yozuv-tugma', type: 'button', style: { color: '#fff' }, onclick: () => botOynasi(yurgiz) }, 'Botni sinab ko‘rish') : null));
     },
   };
 

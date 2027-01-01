@@ -182,6 +182,21 @@ async function bugungi({ env, azo }) {
   };
 }
 
+/** Istalgan oyning varaqasi (faqat o‘ziniki). */
+async function oyVaraqasi({ env, azo, url }) {
+  const bugun = sana(kunRaqami(hozir(env)));
+  const yil = butun(url.searchParams.get('yil'), 2020, 2200) ?? bugun.yil;
+  const oy = butun(url.searchParams.get('oy'), 1, 12) ?? bugun.oy;
+  const bosh = kunTop(yil, oy);
+  const soni = oydagiKunlar(yil, oy);
+  const { results } = await env.DB.prepare(
+    `SELECT kun, SUM(yangi) AS bet FROM hisobotlar WHERE azo_id = ?1 AND yangi > 0 AND kun >= ?2 AND kun < ?3 GROUP BY kun`,
+  )
+    .bind(azo.id, bosh, bosh + soni)
+    .all();
+  return { bosh, soni, kunlar: results, ...(azo.jins === 'a' ? { uzrli: [...(await sirOch(env, azo))].filter((k) => k >= bosh && k < bosh + soni) } : {}) };
+}
+
 function kitobMaydonlari(tana) {
   const nom = tozala(tana.nom, 120);
   const kalit = kitobKaliti(nom);
@@ -417,6 +432,7 @@ const YOLLAR = [
   ['POST', /^\/api\/men\/kanal$/, kanalQayta, 'kirgan'],
   ['DELETE', /^\/api\/men$/, hisobOchir, 'kirgan'],
   ['GET', /^\/api\/bugun$/, bugungi, 'faol'],
+  ['GET', /^\/api\/oy$/, oyVaraqasi, 'faol'],
   ['POST', /^\/api\/kitob$/, kitobQosh, 'faol'],
   ['POST', /^\/api\/kitob\/(\d+)$/, kitobYangila, 'faol'],
   ['DELETE', /^\/api\/kitob\/(\d+)$/, kitobOchir, 'faol'],

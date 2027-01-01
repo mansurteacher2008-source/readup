@@ -124,7 +124,7 @@ export function yangiBetlar(oraliq, dan, gacha) {
 // ---------- Muddat varaqasi ----------
 
 /** muhrlar: Map(kun → izoh). Har bir muhr bir xil ko‘rinadi; izoh faqat egasi kunni bossa chiqadi. */
-export function varaqa({ bosh, soni, bugun, muhrlar, oxirida, yangiKun }) {
+export function varaqa({ bosh, soni, bugun, muhrlar, oxirida, yangiKun, varaqla }) {
   const s = sana(bosh);
   const izoh = h('p', { class: 'varaqa-izoh', 'aria-live': 'polite' }, oxirida);
   const panjara = h('div', { class: 'varaqa-panjara' }, HAFTA_QISQA.map((x) => h('div', { class: 'hafta' }, x)));
@@ -148,7 +148,18 @@ export function varaqa({ bosh, soni, bugun, muhrlar, oxirida, yangiKun }) {
       ),
     );
   }
-  return h('section', { class: 'varaqa', 'aria-label': 'Oy varaqasi' }, h('div', { class: 'varaqa-tepa' }, h('b', null, `${kattaBosh(OYLAR[s.oy - 1])} ${s.yil}`), h('span', null, `${muhrlar.size} kun`)), panjara, izoh);
+  return h('section', { class: 'varaqa', 'aria-label': 'Oy varaqasi' }, h(
+      'div',
+      { class: 'varaqa-tepa' },
+      h(
+        'span',
+        { class: 'oy' },
+        varaqla && h('button', { type: 'button', 'aria-label': 'Oldingi oy', onclick: () => varaqla(-1) }, '‹'),
+        h('b', null, `${kattaBosh(OYLAR[s.oy - 1])} ${s.yil}`),
+        varaqla && h('button', { type: 'button', 'aria-label': 'Keyingi oy', disabled: bosh + soni > bugun, onclick: () => varaqla(1) }, '›'),
+      ),
+      h('span', null, `${muhrlar.size} kun`),
+    ), panjara, izoh);
 }
 
 // ---------- Ustunli diagramma (bitta qator ma’lumot, bitta rang) ----------
