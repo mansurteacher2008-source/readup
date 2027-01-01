@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+server/wrangler.ornat.json
+server/.sirlar.json
+server/.dev.vars

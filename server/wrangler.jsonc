@@ -1,0 +1,11 @@
+{
+  // Cloudflare sozlamasi. Baza raqami (database_id) va sayt manzili o‘rnatish paytida ornat.mjs orqali qo‘yiladi.
+  "name": "readup",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  "vars": { "SAYT": "http://localhost:8123/", "ADMIN": "tolipov_mansur" },
+  "d1_databases": [{ "binding": "DB", "database_name": "readup", "database_id": "00000000-0000-0000-0000-000000000000" }]
+}

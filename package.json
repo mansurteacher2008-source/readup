@@ -1,0 +1,8 @@
+{
+  "name": "readup",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sinov": "node --test sinov/*.test.js"
+  }
+}

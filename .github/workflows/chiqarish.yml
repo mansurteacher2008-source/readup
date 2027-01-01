@@ -1,0 +1,46 @@
+name: Saytni chiqarish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: chiqarish
+  cancel-in-progress: false
+jobs:
+  chiqar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Qoidalar sinovi
+        run: node --no-warnings --test sinov/server.test.js
+      - name: Server va bot
+        id: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          SAYT: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$BOT_TOKEN" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN va BOT_TOKEN hali qo‘shilmagan, sayt namuna rejimida chiqadi"
+            exit 0
+          fi
+          node server/ornat.mjs
+      - name: Sayt
+        env:
+          API: ${{ steps.server.outputs.api }}
+        run: |
+          git fetch -q --depth 1 origin gh-pages
+          git worktree add -q -f /tmp/sayt FETCH_HEAD
+          cd /tmp/sayt && git checkout -q -B gh-pages && git rm -rq . && cd -
+          cp -r index.html .nojekyll config.js manifest.webmanifest css js rasm shrift kutubxona /tmp/sayt/
+          mkdir -p /tmp/sayt/server && cp -r server/src /tmp/sayt/server/
+          [ -z "$API" ] || printf "window.READUP = { api: '%s' };\n" "$API" > /tmp/sayt/config.js
+          cd /tmp/sayt
+          git config user.name "READUP"; git config user.email "actions@users.noreply.github.com"
+          git add -A && (git diff --cached --quiet || git commit -q -m "Sayt: ${GITHUB_SHA::7}") && git push -q origin gh-pages
